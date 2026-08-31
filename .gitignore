@@ -514,3 +514,6 @@ development/stage388/*
 
 # Stage388 public independent-assessment verification workflow
 !.github/workflows/stage388-independent-assessment-readiness.yml
+!development/stage388/authoritative-rebind/
+!development/stage388/authoritative-rebind/**
+!.github/workflows/stage388-authoritative-downstream-reverification.yml

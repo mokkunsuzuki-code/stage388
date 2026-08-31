@@ -1,0 +1,657 @@
+name: Stage388 Authoritative Downstream Reverification
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "development/stage388/authoritative-rebind/**"
+      - "docs/verification/stage388/authoritative-rebind/**"
+      - ".github/workflows/stage388-authoritative-downstream-reverification.yml"
+      - ".gitignore"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  stage388-authoritative-downstream-reverification:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Stage388 full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate authoritative Python syntax without bytecode
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          files = [
+              "development/stage388/authoritative-rebind/verify_stage388_authoritative_rebind.py",
+              "development/stage388/authoritative-rebind/test_stage388_authoritative_fail_closed.py",
+              "development/stage388/authoritative-rebind/generate_stage388_authoritative_result.py",
+              "development/stage388/authoritative-rebind/generate_stage388_authoritative_package_manifest.py",
+          ]
+
+          for raw in files:
+              path = Path(raw)
+
+              compile(
+                  path.read_text(
+                      encoding="utf-8"
+                  ),
+                  raw,
+                  "exec",
+              )
+
+              print("PASS:", raw)
+
+          print("PASS: bytecode-free syntax validation")
+          PY
+
+      - name: Verify fixed authoritative evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+
+          expected = {
+              "development/stage388/authoritative-rebind/stage388_authoritative_stage387_binding_manifest.json":
+                  "06ebac0d1d8b1baba1187a3a8aa8c1c2653680f8ca5cf09c5644efc485ce4758",
+
+              "development/stage388/authoritative-rebind/stage388_historical_baseline.json":
+                  "2dec91c017718cb76bed24f652bad60945d5229fe3ccad50e016fa2bb708b9d6",
+
+              "development/stage388/authoritative-rebind/verify_stage388_authoritative_rebind.py":
+                  "9be13568f0cbd7f2a1ab22bef4d9cba2b0da94126277a86bc1ff16d331521bb4",
+
+              "development/stage388/authoritative-rebind/test_stage388_authoritative_fail_closed.py":
+                  "bcb3f72250732a5621f8592e39015f87b293fc95296020430d009f67a570ab77",
+
+              "development/stage388/authoritative-rebind/stage388_authoritative_reverification_result.json":
+                  "b85fa9900b06f19a72c5b125ae86967284e330c5e59328d5fa82a6038949bd51",
+
+              "development/stage388/authoritative-rebind/stage388_authoritative_package_manifest.json":
+                  "b792d3d6a173fe8b460bc525643d3b3d222df05753b36189582ab3db2951e2cc",
+          }
+
+          for raw, expected_sha in expected.items():
+              path = Path(raw)
+
+              actual = hashlib.sha256(
+                  path.read_bytes()
+              ).hexdigest()
+
+              assert actual == expected_sha, (
+                  raw,
+                  expected_sha,
+                  actual,
+              )
+
+              print("PASS:", raw, actual)
+
+          print("PASS: fixed authoritative evidence")
+          PY
+
+      - name: Run current authoritative verifier
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 \
+            development/stage388/authoritative-rebind/verify_stage388_authoritative_rebind.py \
+            > "${RUNNER_TEMP}/stage388-authoritative-verifier.json"
+
+          cat "${RUNNER_TEMP}/stage388-authoritative-verifier.json"
+
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          obj = json.loads(
+              (
+                  Path(os.environ["RUNNER_TEMP"])
+                  / "stage388-authoritative-verifier.json"
+              ).read_text(
+                  encoding="utf-8"
+              )
+          )
+
+          assert (
+              obj["decision"]
+              == "authoritative_rebind_inputs_verified_reverification_pending"
+          )
+
+          assert obj["verification_status"] == "verified"
+          assert obj["check_count"] == 25
+          assert obj["passed_check_count"] == 25
+          assert obj["failed_check_count"] == 0
+          assert obj["critical_failure_count"] == 0
+
+          print("PASS: authoritative checks 25/25")
+          PY
+
+      - name: Run current authoritative Fail-Closed tests
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 \
+            development/stage388/authoritative-rebind/test_stage388_authoritative_fail_closed.py \
+            | tee "${RUNNER_TEMP}/stage388-authoritative-failclosed.txt"
+
+          grep -F \
+            "PASS: all Stage388 authoritative Fail-Closed tests passed" \
+            "${RUNNER_TEMP}/stage388-authoritative-failclosed.txt"
+
+          grep -F \
+            "total_negative_tests=14" \
+            "${RUNNER_TEMP}/stage388-authoritative-failclosed.txt"
+
+          echo "PASS: authoritative Fail-Closed 14/14"
+
+      - name: Verify deterministic authoritative result
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          result="development/stage388/authoritative-rebind/stage388_authoritative_reverification_result.json"
+          sidecar="development/stage388/authoritative-rebind/stage388_authoritative_reverification_result.sha256"
+
+          cp "$result" "${RUNNER_TEMP}/result.before"
+          cp "$sidecar" "${RUNNER_TEMP}/result-sidecar.before"
+
+          python3 \
+            development/stage388/authoritative-rebind/generate_stage388_authoritative_result.py
+
+          cmp "$result" "${RUNNER_TEMP}/result.before"
+          cmp "$sidecar" "${RUNNER_TEMP}/result-sidecar.before"
+
+          echo "PASS: deterministic authoritative result"
+
+      - name: Verify deterministic authoritative package
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          package="development/stage388/authoritative-rebind/stage388_authoritative_package_manifest.json"
+          sidecar="development/stage388/authoritative-rebind/stage388_authoritative_package_manifest.sha256"
+
+          cp "$package" "${RUNNER_TEMP}/package.before"
+          cp "$sidecar" "${RUNNER_TEMP}/package-sidecar.before"
+
+          python3 \
+            development/stage388/authoritative-rebind/generate_stage388_authoritative_package_manifest.py
+
+          cmp "$package" "${RUNNER_TEMP}/package.before"
+          cmp "$sidecar" "${RUNNER_TEMP}/package-sidecar.before"
+
+          echo "PASS: deterministic authoritative package"
+
+      - name: Verify authoritative result and canonical package
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          root = Path(
+              "development/stage388/authoritative-rebind"
+          )
+
+          result = json.loads(
+              (
+                  root
+                  / "stage388_authoritative_reverification_result.json"
+              ).read_text(
+                  encoding="utf-8"
+              )
+          )
+
+          package = json.loads(
+              (
+                  root
+                  / "stage388_authoritative_package_manifest.json"
+              ).read_text(
+                  encoding="utf-8"
+              )
+          )
+
+          assert (
+              result["decision"]
+              == "authoritative_independent_assessment_evidence_package_reverified"
+          )
+
+          assert result["verification_status"] == "verified"
+          assert result["check_count"] == 25
+          assert result["passed_check_count"] == 25
+          assert result["critical_failure_count"] == 0
+
+          assert package["entry_count"] == 20
+
+          assert (
+              package["canonical_package_sha256"]
+              == "8cf559f9e9f4d445ea14986c62926cda5f5633fc8b1dad82394753066ce9df6e"
+          )
+
+          for entry in package["entries"]:
+              path = root / entry["path"]
+
+              actual = hashlib.sha256(
+                  path.read_bytes()
+              ).hexdigest()
+
+              assert actual == entry["sha256"], path
+
+          core = dict(package)
+
+          recorded = core.pop(
+              "canonical_package_sha256"
+          )
+
+          canonical = json.dumps(
+              core,
+              sort_keys=True,
+              separators=(",", ":"),
+              ensure_ascii=False,
+          ).encode("utf-8")
+
+          assert (
+              hashlib.sha256(
+                  canonical
+              ).hexdigest()
+              == recorded
+          )
+
+          print("PASS: authoritative result semantics")
+          print("PASS: authoritative package entries 20/20")
+          print("PASS: authoritative canonical package")
+          PY
+
+      - name: Verify authoritative public evidence and landing
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          source = Path(
+              "development/stage388/authoritative-rebind"
+          )
+
+          public = Path(
+              "docs/verification/stage388/authoritative-rebind"
+          )
+
+          evidence = [
+              "stage388_authoritative_package_manifest.json",
+              "stage388_authoritative_package_manifest.sha256",
+              "stage388_authoritative_reverification_result.json",
+              "stage388_authoritative_reverification_result.sha256",
+              "stage388_authoritative_stage387_binding_manifest.json",
+              "stage388_authoritative_stage387_binding_manifest.sha256",
+              "stage388_historical_baseline.json",
+              "stage388_historical_baseline.sha256",
+          ]
+
+          expected_public = sorted(
+              evidence + ["index.html"]
+          )
+
+          actual_public = sorted(
+              path.name
+              for path in public.iterdir()
+              if path.is_file()
+          )
+
+          assert actual_public == expected_public
+
+          for name in evidence:
+              assert (
+                  source / name
+              ).read_bytes() == (
+                  public / name
+              ).read_bytes()
+
+              print("PASS: byte-identical", name)
+
+          landing = (
+              public
+              / "index.html"
+          ).read_text(
+              encoding="utf-8"
+          )
+
+          required = [
+              "Stage388 Authoritative Downstream Re-verification",
+              "authoritative_independent_assessment_evidence_package_reverified",
+              "25 / 25 passed",
+              "14 / 14 passed",
+              "8cf559f9e9f4d445ea14986c62926cda5f5633fc8b1dad82394753066ce9df6e",
+              "Stage389 authoritative re-verification required: true",
+              "Stage390 authoritative re-verification required: true",
+              "Entire system quantum safe: false",
+              "Formal certification: false",
+          ]
+
+          for token in required:
+              assert token in landing, token
+
+          print("PASS: public evidence mirror 8/8")
+          print("PASS: authoritative landing page")
+          print("PASS: public files = 9")
+          PY
+
+      - name: Verify historical Stage388 in isolated historical snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          historical_commit="15279b5d634d8b1a9804725d18223b80193b4e9e"
+          historical_dir="${RUNNER_TEMP}/stage388-historical"
+
+          git worktree add \
+            --detach \
+            "$historical_dir" \
+            "$historical_commit"
+
+          (
+            cd "$historical_dir"
+
+            python3 \
+              development/stage388/verify_stage388_assessment_package.py \
+              > "${RUNNER_TEMP}/historical-verifier.json"
+
+            python3 \
+              development/stage388/test_stage388_fail_closed.py \
+              > "${RUNNER_TEMP}/historical-failclosed.txt"
+
+            python3 \
+              development/stage388/verify_stage388_canonical_package.py \
+              > "${RUNNER_TEMP}/historical-canonical.json"
+          )
+
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          temp = Path(
+              os.environ["RUNNER_TEMP"]
+          )
+
+          verifier = json.loads(
+              (
+                  temp
+                  / "historical-verifier.json"
+              ).read_text(
+                  encoding="utf-8"
+              )
+          )
+
+          canonical = json.loads(
+              (
+                  temp
+                  / "historical-canonical.json"
+              ).read_text(
+                  encoding="utf-8"
+              )
+          )
+
+          failclosed = (
+              temp
+              / "historical-failclosed.txt"
+          ).read_text(
+              encoding="utf-8"
+          )
+
+          assert (
+              verifier["decision"]
+              == "independent_assessment_evidence_package_ready"
+          )
+
+          assert verifier["verification_status"] == "verified"
+          assert verifier["critical_failure_count"] == 0
+
+          assert (
+              canonical["decision"]
+              == "independent_assessment_evidence_package_ready"
+          )
+
+          assert canonical["verification_status"] == "verified"
+          assert canonical["critical_failure_count"] == 0
+
+          assert (
+              canonical["canonical_package_sha256"]
+              == "088c44ae8e80ce068e24e7a39e2065ed280207eae53ae42e58a5dabb05673bd3"
+          )
+
+          assert (
+              "PASS: all Stage388 Fail-Closed tests passed"
+              in failclosed
+          )
+
+          assert (
+              "total_negative_tests=10"
+              in failclosed
+          )
+
+          print("PASS: historical Stage388 verifier")
+          print("PASS: historical Stage388 Fail-Closed 10/10")
+          print("PASS: historical Stage388 canonical package")
+          PY
+
+          historical_status="$(
+            git -C "$historical_dir" \
+              status --porcelain
+          )"
+
+          test -z "$historical_status"
+
+          git worktree remove \
+            --force \
+            "$historical_dir"
+
+          echo "PASS: isolated historical snapshot removed"
+
+      - name: Verify locked historical files remain exact in current checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+
+          expected = {
+              "development/stage388/stage388_assessment_readiness_result.json":
+                  "5a44f2ca7029e860c3c0a5f2c992d4df5bca897c6ab5a13343b4754e48add587",
+
+              "development/stage388/stage388_evidence_manifest.json":
+                  "c809cd5a45896ec8af4ae1ccdf292adc36c78583f16125243b3a7bdde95ab535",
+
+              "development/stage388/stage388_evidence_package_contract.json":
+                  "d49289a27b94650f1407e06f1e8d892a41b45c4034cd2e2b9616408313f53cb5",
+
+              ".github/workflows/stage388-independent-assessment-readiness.yml":
+                  "6822b2034de93aedf88625e611cfe00e2528a14ac547fd6d8c552ec77d9bd02e",
+
+              "docs/index.html":
+                  "6a556d97b1d8ddeb871c210aabf2a1c6e9f8dcbf03096965f1be4cb6754e5fce",
+          }
+
+          for raw, expected_sha in expected.items():
+              path = Path(raw)
+
+              actual = hashlib.sha256(
+                  path.read_bytes()
+              ).hexdigest()
+
+              assert actual == expected_sha, (
+                  raw,
+                  expected_sha,
+                  actual,
+              )
+
+              print("PASS:", raw)
+
+          print("PASS: historical Stage388 current bytes preserved")
+          PY
+
+      - name: Verify artifact hygiene
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          source = Path(
+              "development/stage388/authoritative-rebind"
+          )
+
+          public = Path(
+              "docs/verification/stage388/authoritative-rebind"
+          )
+
+          source_files = [
+              path
+              for path in source.rglob("*")
+              if path.is_file()
+          ]
+
+          public_files = [
+              path
+              for path in public.rglob("*")
+              if path.is_file()
+          ]
+
+          cache = [
+              path
+              for root in (source, public)
+              for path in root.rglob("*")
+              if (
+                  path.is_file()
+                  and (
+                      path.suffix == ".pyc"
+                      or "__pycache__" in path.parts
+                  )
+              )
+          ]
+
+          assert len(source_files) == 22
+          assert len(public_files) == 9
+          assert len(source_files) + len(public_files) == 31
+          assert not cache
+
+          print("PASS: source artifact files = 22")
+          print("PASS: public artifact files = 9")
+          print("PASS: total artifact files = 31")
+          print("PASS: cache files = 0")
+          PY
+
+      - name: Verify no structural private-key material
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          roots = [
+              Path(
+                  "development/stage388/authoritative-rebind"
+              ),
+              Path(
+                  "docs/verification/stage388/authoritative-rebind"
+              ),
+          ]
+
+          patterns = (
+              re.compile(
+                  rb"^-----BEGIN PRIVATE KEY-----\r?$",
+                  re.MULTILINE,
+              ),
+              re.compile(
+                  rb"^-----BEGIN ENCRYPTED PRIVATE KEY-----\r?$",
+                  re.MULTILINE,
+              ),
+              re.compile(
+                  rb"^-----BEGIN RSA PRIVATE KEY-----\r?$",
+                  re.MULTILINE,
+              ),
+              re.compile(
+                  rb"^-----BEGIN EC PRIVATE KEY-----\r?$",
+                  re.MULTILINE,
+              ),
+              re.compile(
+                  rb"^-----BEGIN OPENSSH PRIVATE KEY-----\r?$",
+                  re.MULTILINE,
+              ),
+          )
+
+          violations = []
+
+          for root in roots:
+              for path in root.rglob("*"):
+                  if not path.is_file():
+                      continue
+
+                  data = path.read_bytes()
+
+                  if any(
+                      pattern.search(data)
+                      for pattern in patterns
+                  ):
+                      violations.append(
+                          path.as_posix()
+                      )
+
+          assert not violations, violations
+
+          print("PASS: structural private-key material = 0")
+          PY
+
+      - name: Verify deterministic execution leaves authoritative source unchanged
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git diff --exit-code -- \
+            development/stage388/authoritative-rebind
+
+          echo "PASS: authoritative source unchanged"
+
+      - name: Upload Stage388 authoritative package
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage388-authoritative-downstream-reverification-package
+          path: |
+            development/stage388/authoritative-rebind
+            docs/verification/stage388/authoritative-rebind
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 30

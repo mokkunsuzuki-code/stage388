@@ -1,0 +1,135 @@
+{
+  "canonical_package_sha256": "8cf559f9e9f4d445ea14986c62926cda5f5633fc8b1dad82394753066ce9df6e",
+  "canonicalization": {
+    "algorithm": "SHA-256",
+    "canonical_json": "UTF-8 JSON sorted keys compact separators no trailing newline",
+    "entry_order": "lexicographic_path",
+    "file_hash_mode": "raw_bytes"
+  },
+  "decision": "authoritative_independent_assessment_evidence_package_reverified",
+  "downstream_requirements": {
+    "stage389_authoritative_reverification_required": true,
+    "stage390_authoritative_reverification_required": true
+  },
+  "entries": [
+    {
+      "path": "generate_stage388_authoritative_package_manifest.py",
+      "sha256": "4c8ba13e2235713259288599a5d7ba9f1a5ca7c83ace3831a579449ded714dc4"
+    },
+    {
+      "path": "generate_stage388_authoritative_result.py",
+      "sha256": "7861e81369c28520bc5a7b1dfd5ec9ea041452f7f1c859f075d6f1563549d3ac"
+    },
+    {
+      "path": "stage388_authoritative_reverification_result.json",
+      "sha256": "b85fa9900b06f19a72c5b125ae86967284e330c5e59328d5fa82a6038949bd51"
+    },
+    {
+      "path": "stage388_authoritative_reverification_result.sha256",
+      "sha256": "c085398bfa8853c9f43549ec770b964731b15cdcb930105b78583346df1c2991"
+    },
+    {
+      "path": "stage388_authoritative_stage387_binding_manifest.json",
+      "sha256": "06ebac0d1d8b1baba1187a3a8aa8c1c2653680f8ca5cf09c5644efc485ce4758"
+    },
+    {
+      "path": "stage388_authoritative_stage387_binding_manifest.sha256",
+      "sha256": "0efa546ea451da208779aa5768f678a7a9a79c8ea5d27b0cc555bfb7be1ba22b"
+    },
+    {
+      "path": "stage388_historical_baseline.json",
+      "sha256": "2dec91c017718cb76bed24f652bad60945d5229fe3ccad50e016fa2bb708b9d6"
+    },
+    {
+      "path": "stage388_historical_baseline.sha256",
+      "sha256": "e726bfc0b681f2fc89798b1d8f92bb47213627bb475e85319a17d2c1f89f57be"
+    },
+    {
+      "path": "test_stage388_authoritative_fail_closed.py",
+      "sha256": "bcb3f72250732a5621f8592e39015f87b293fc95296020430d009f67a570ab77"
+    },
+    {
+      "path": "upstream-stage387/stage387_authoritative_fail_closed_report.json",
+      "sha256": "fee535829f38dca3bb6b5f62d85a8db680124c21591970fb8b78e82f49a6a532"
+    },
+    {
+      "path": "upstream-stage387/stage387_authoritative_fail_closed_report.sha256",
+      "sha256": "eb26d41f055c8b99b15b5e1c5cc7f9b7e5ddb3f22229ec0eefc1b82ebb050936"
+    },
+    {
+      "path": "upstream-stage387/stage387_authoritative_interoperability_baseline.json",
+      "sha256": "e2ff1936e23b66cb49cffab10918a2046dbc90df3a9d3a7697ffea50da3089e9"
+    },
+    {
+      "path": "upstream-stage387/stage387_authoritative_interoperability_baseline.sha256",
+      "sha256": "c7e668b316aee99a940dd4bf6c2bfa4ff71e1c273b6e003b666517b19a079a7f"
+    },
+    {
+      "path": "upstream-stage387/stage387_authoritative_interoperability_result.json",
+      "sha256": "e6bc2f2619159da19a499d5df53d7fa674feb99c21a19edc55ffc8f513667efb"
+    },
+    {
+      "path": "upstream-stage387/stage387_authoritative_interoperability_result.sha256",
+      "sha256": "b80d919e2cd08260686e77ad83996c4927db0155be5c23b2767efe23e7f7764d"
+    },
+    {
+      "path": "upstream-stage387/stage387_authoritative_package_manifest.json",
+      "sha256": "cec69e4c55b8b10c7bedee5b4cf3bf344fe269596c134c39fef065029e19b855"
+    },
+    {
+      "path": "upstream-stage387/stage387_authoritative_package_manifest.sha256",
+      "sha256": "3a15e149699d12cbb4323357839bf312749a95b5e9b40b3a16f96eb22e2cbcc8"
+    },
+    {
+      "path": "upstream-stage387/stage387_authoritative_stage386_binding_manifest.json",
+      "sha256": "4267797adf1ffa6378b6f587a2feaab62dcdf9295b983bf49b0267fe33a929ca"
+    },
+    {
+      "path": "upstream-stage387/stage387_authoritative_stage386_binding_manifest.sha256",
+      "sha256": "d46e7bb4ab6b3b2fc0cf7a26e762e911fedf8db4fc7b477b3d391040bef3d954"
+    },
+    {
+      "path": "verify_stage388_authoritative_rebind.py",
+      "sha256": "9be13568f0cbd7f2a1ab22bef4d9cba2b0da94126277a86bc1ff16d331521bb4"
+    }
+  ],
+  "entry_count": 20,
+  "historical_stage388": {
+    "commit": "15279b5d634d8b1a9804725d18223b80193b4e9e",
+    "historical_canonical_package_sha256": "088c44ae8e80ce068e24e7a39e2065ed280207eae53ae42e58a5dabb05673bd3",
+    "historical_result_sha256": "5a44f2ca7029e860c3c0a5f2c992d4df5bca897c6ab5a13343b4754e48add587",
+    "rewritten": false
+  },
+  "limitations": {
+    "authoritative_stage388_dual_timestamp_verified": false,
+    "entire_system_quantum_safe": false,
+    "external_assessment_completed": false,
+    "formal_certification": false,
+    "pipeline_completed": false,
+    "public_release_allowed": false,
+    "stage389_reverified": false,
+    "stage390_reverified": false,
+    "system_wide_formal_acceptance": false
+  },
+  "preservation": {
+    "append_only": true,
+    "historical_stage388_contract_rewritten": false,
+    "historical_stage388_manifest_rewritten": false,
+    "historical_stage388_result_rewritten": false
+  },
+  "schema": "qsp.stage388.authoritative-package-manifest.v1",
+  "source_stage": 387,
+  "stage": 388,
+  "stage387_authoritative": {
+    "result_sha256": "e6bc2f2619159da19a499d5df53d7fa674feb99c21a19edc55ffc8f513667efb",
+    "source_commit": "ac9229ced84c32189530dd17f65cb50120f3a4ff"
+  },
+  "verification_status": "verified",
+  "verification_summary": {
+    "critical_failure_count": 0,
+    "fail_closed_scenarios": 14,
+    "fail_closed_scenarios_passed": 14,
+    "normal_checks": 25,
+    "normal_checks_passed": 25
+  }
+}

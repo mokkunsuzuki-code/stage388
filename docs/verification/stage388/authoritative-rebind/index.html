@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stage388 Authoritative Downstream Re-verification</title>
+</head>
+<body>
+  <main>
+    <h1>Stage388 Authoritative Downstream Re-verification</h1>
+
+    <p>
+      This append-only authoritative lane re-verifies Stage388 against the
+      finalized Stage387 authoritative evidence.
+    </p>
+
+    <p>
+      The historical Stage388 record remains preserved and reproducible at
+      its historical commit. It is not rewritten by this authoritative lane.
+    </p>
+
+    <h2>Authoritative Decision</h2>
+
+    <p>
+      <code>authoritative_independent_assessment_evidence_package_reverified</code>
+    </p>
+
+    <ul>
+      <li>Verification status: <strong>verified</strong></li>
+      <li>Normal checks: <strong>25 / 25 passed</strong></li>
+      <li>Fail-Closed scenarios: <strong>14 / 14 passed</strong></li>
+      <li>Critical failures: <strong>0</strong></li>
+    </ul>
+
+    <h2>Stage387 Authoritative Binding</h2>
+
+    <p>
+      Source commit:
+      <code>ac9229ced84c32189530dd17f65cb50120f3a4ff</code>
+    </p>
+
+    <p>
+      Stage387 authoritative result SHA-256:
+      <code>e6bc2f2619159da19a499d5df53d7fa674feb99c21a19edc55ffc8f513667efb</code>
+    </p>
+
+    <h2>Stage388 Canonical Authoritative Package</h2>
+
+    <p>
+      SHA-256:
+      <code>8cf559f9e9f4d445ea14986c62926cda5f5633fc8b1dad82394753066ce9df6e</code>
+    </p>
+
+    <h2>Public Evidence</h2>
+
+    <ul>
+      <li>
+        <a href="./stage388_authoritative_reverification_result.json">
+          Authoritative Re-verification Result
+        </a>
+      </li>
+
+      <li>
+        <a href="./stage388_authoritative_reverification_result.sha256">
+          Result SHA-256 Record
+        </a>
+      </li>
+
+      <li>
+        <a href="./stage388_authoritative_package_manifest.json">
+          Authoritative Package Manifest
+        </a>
+      </li>
+
+      <li>
+        <a href="./stage388_authoritative_package_manifest.sha256">
+          Package Manifest SHA-256 Record
+        </a>
+      </li>
+
+      <li>
+        <a href="./stage388_authoritative_stage387_binding_manifest.json">
+          Stage387 Authoritative Binding Manifest
+        </a>
+      </li>
+
+      <li>
+        <a href="./stage388_authoritative_stage387_binding_manifest.sha256">
+          Stage387 Binding SHA-256 Record
+        </a>
+      </li>
+
+      <li>
+        <a href="./stage388_historical_baseline.json">
+          Historical Stage388 Baseline
+        </a>
+      </li>
+
+      <li>
+        <a href="./stage388_historical_baseline.sha256">
+          Historical Baseline SHA-256 Record
+        </a>
+      </li>
+    </ul>
+
+    <h2>Historical Verification Model</h2>
+
+    <p>
+      The original Stage388 verifier uses an exact historical allowlist.
+      Therefore the historical verifier is reproduced against historical
+      commit
+      <code>15279b5d634d8b1a9804725d18223b80193b4e9e</code>
+      in an isolated snapshot.
+    </p>
+
+    <p>
+      The current append-only repository state is evaluated by the
+      authoritative re-verification lane rather than by rewriting the
+      historical verifier.
+    </p>
+
+    <h2>Non-Guarantees</h2>
+
+    <ul>
+      <li>Stage389 authoritative re-verification required: true</li>
+      <li>Stage390 authoritative re-verification required: true</li>
+      <li>Authoritative Stage388 dual timestamp verified: false</li>
+      <li>Entire system quantum safe: false</li>
+      <li>External assessment completed: false</li>
+      <li>Formal certification: false</li>
+      <li>System-wide formal acceptance: false</li>
+      <li>Pipeline completed: false</li>
+      <li>System-wide public release allowed: false</li>
+    </ul>
+  </main>
+</body>
+</html>

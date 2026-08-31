@@ -1,0 +1,93 @@
+{
+  "check_count": 25,
+  "checks": {
+    "append_only_preservation_policy_valid": true,
+    "authoritative_lane_cache_boundary_clean": true,
+    "authoritative_lane_private_key_boundary_clean": true,
+    "authoritative_reverification_pending_state_valid": true,
+    "baseline_sidecar_valid": true,
+    "binding_imported_evidence_entries_valid": true,
+    "binding_manifest_present": true,
+    "binding_manifest_raw_sha256_exact": true,
+    "binding_schema_valid": true,
+    "binding_sidecar_valid": true,
+    "historical_baseline_present": true,
+    "historical_baseline_raw_sha256_exact": true,
+    "historical_stage388_file_count_valid": true,
+    "historical_stage388_files_byte_preserved": true,
+    "historical_stage388_repository_binding_valid": true,
+    "historical_stage388_result_binding_valid": true,
+    "historical_stage388_result_semantics_valid": true,
+    "imported_evidence_count_valid": true,
+    "imported_evidence_exact_file_set_valid": true,
+    "imported_evidence_raw_hashes_valid": true,
+    "imported_stage387_sidecars_valid": true,
+    "non_guarantees_preserved": true,
+    "stage387_authoritative_identity_valid": true,
+    "stage387_authoritative_primary_hashes_valid": true,
+    "stage387_authoritative_result_semantics_valid": true
+  },
+  "critical_failure_count": 0,
+  "decision": "authoritative_independent_assessment_evidence_package_reverified",
+  "downstream_requirements": {
+    "stage389_authoritative_reverification_required": true,
+    "stage390_authoritative_reverification_required": true
+  },
+  "engine": "authoritative_independent_assessment_readiness_downstream_reverification",
+  "external_timestamp": {
+    "authoritative_stage388_dual_timestamp_verified": false,
+    "authoritative_stage388_opentimestamps_verified": false,
+    "authoritative_stage388_rfc3161_verified": false,
+    "next_timestamp_stage": 389
+  },
+  "fail_closed": {
+    "failed_scenario_count": 0,
+    "passed_scenario_count": 14,
+    "scenario_count": 14,
+    "verified": true
+  },
+  "failed_check_count": 0,
+  "failures": [],
+  "historical_stage388": {
+    "canonical_package_sha256": "088c44ae8e80ce068e24e7a39e2065ed280207eae53ae42e58a5dabb05673bd3",
+    "commit": "15279b5d634d8b1a9804725d18223b80193b4e9e",
+    "decision": "independent_assessment_evidence_package_ready",
+    "result_sha256": "5a44f2ca7029e860c3c0a5f2c992d4df5bca897c6ab5a13343b4754e48add587",
+    "rewritten": false,
+    "tree": "3d2f6573b7e7d1b6d8dc242dc835b0586e9a6c3d"
+  },
+  "input_state": {
+    "binding_inputs_ready": true,
+    "input_snapshot_decision": "authoritative_rebind_inputs_verified_reverification_pending"
+  },
+  "limitations": {
+    "entire_system_quantum_safe": false,
+    "external_assessment_completed": false,
+    "formal_certification": false,
+    "pipeline_completed": false,
+    "public_release_allowed": false,
+    "stage389_reverified": false,
+    "stage390_reverified": false,
+    "system_wide_formal_acceptance": false
+  },
+  "passed_check_count": 25,
+  "preservation": {
+    "append_only_authoritative_lane": true,
+    "historical_stage387_record_rewritten": false,
+    "historical_stage388_contract_rewritten": false,
+    "historical_stage388_manifest_rewritten": false,
+    "historical_stage388_result_rewritten": false
+  },
+  "schema": "qsp.stage388.authoritative-downstream-reverification-result.v1",
+  "source_stage": 387,
+  "stage": 388,
+  "stage387_authoritative": {
+    "decision": "authoritative_pqc_multi_implementation_interoperability_verified",
+    "fail_closed_report_sha256": "fee535829f38dca3bb6b5f62d85a8db680124c21591970fb8b78e82f49a6a532",
+    "package_manifest_sha256": "cec69e4c55b8b10c7bedee5b4cf3bf344fe269596c134c39fef065029e19b855",
+    "result_sha256": "e6bc2f2619159da19a499d5df53d7fa674feb99c21a19edc55ffc8f513667efb",
+    "source_commit": "ac9229ced84c32189530dd17f65cb50120f3a4ff",
+    "source_tree": "58e63ca9c3d40d70ff1bf83fe9330083843d646f"
+  },
+  "verification_status": "verified"
+}
